@@ -186,8 +186,6 @@ const userDateCards = useMemo(() => {
 
 const [clientName, setClientName] = useState(() => localStorage.getItem("savedName") || "");
 const [clientPhone, setClientPhone] = useState(() => localStorage.getItem("savedPhone") || "");
-const [bookingPin, setBookingPin] = useState("");
-const [bookingPinError, setBookingPinError] = useState("");
 const [rememberData, setRememberData] = useState(() => Boolean(localStorage.getItem("savedName")));
 
   const [booked, setBooked] = useState({});
@@ -1373,11 +1371,7 @@ const getBarberColor = (appointment) => {
       return;
     }
 
-    if (!bookingPin.trim()) {
-      setBookingPinError("Unesite PIN za zakazivanje.");
-      setUserMessage("Unesite PIN za zakazivanje.");
-      return;
-    }
+    
 
     const invalidSlot = slotsToRequest.find((slot) => isNonWorkingSlot(selectedDate, slot, selectedBarber));
     if (invalidSlot) {
@@ -1395,7 +1389,6 @@ const getBarberColor = (appointment) => {
 
     try {
       setIsSubmitting(true);
-      setBookingPinError("");
 
       const createdRequests = [];
 
@@ -1410,7 +1403,6 @@ const getBarberColor = (appointment) => {
             time: slot,
             client_name: clientName,
             client_phone: clientPhone.trim(),
-            booking_pin: bookingPin.trim(),
             barber_id: selectedBarber,
           }),
         });
@@ -1465,16 +1457,12 @@ const getBarberColor = (appointment) => {
       );
       setSelectedSlot("");
       setSelectedSlots([]);
-      setBookingPin("");
-      setBookingPinError("");
       setIsSubmitting(false);
     } catch (error) {
       setIsSubmitting(false);
       let message = error.message || "Greška: zahtjev nije poslat backendu.";
 
-      if (message.toLowerCase().includes("pin")) {
-        setBookingPinError(message);
-      }
+      
 
       setUserMessage(message);
     }
@@ -3492,44 +3480,10 @@ if (isAdminPage) {
               )}
             </div>
 
-            <label
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 6,
-                border: bookingPinError ? "2px solid #dc2626" : focusedField === "pin" ? `2px solid ${theme.focus}` : "1px solid #e5e7eb",
-                borderRadius: 14,
-                padding: "10px 12px",
-                background: bookingPinError ? "#fef2f2" : "white",
-                boxShadow: bookingPinError
-                  ? "0 0 0 4px rgba(220,38,38,0.12)"
-                  : focusedField === "pin"
-                  ? `0 0 0 4px rgba(${theme.focusRgb},0.12)`
-                  : "none",
-                transition: "all 0.2s ease",
-                marginTop: 18,
-              }}
-            >
-              <span style={{ fontWeight: 700, fontSize: 16, color: bookingPinError ? "#991b1b" : "#111827", WebkitTextFillColor: bookingPinError ? "#991b1b" : "#111827" }}>
-                PIN za zakazivanje
-              </span>
-              <input
-                type="password"
-                inputMode="numeric"
-                placeholder="Unesite PIN"
-                value={bookingPin}
-                onFocus={() => setFocusedField("pin")}
-                onBlur={() => setFocusedField("")}
-                onChange={(e) => {
-                  setBookingPin(e.target.value.replace(/\D/g, "").slice(0, 10));
-                  setBookingPinError("");
-                }}
-                className="pleasure-user-input" style={{ flex: 1, width: "100%", minWidth: 0, border: "none", outline: "none", fontSize: 16, textAlign: "center", background: "transparent", color: bookingPinError ? "#991b1b" : "#111827", WebkitTextFillColor: bookingPinError ? "#991b1b" : "#111827", caretColor: bookingPinError ? "#991b1b" : "#111827" }}
-              />
-            </label>
+           
 
             {(() => {
-              const isReady = clientName.trim() && isValidPhone(clientPhone) && selectedSlots.length > 0 && bookingPin.trim();
+              const isReady = clientName.trim() && isValidPhone(clientPhone) && selectedSlots.length > 0;
               const canBook = isReady && !loadError && !isSubmitting;
               return (
                 <button
@@ -3569,17 +3523,15 @@ if (isAdminPage) {
                 style={{
                   marginTop: 14,
                   borderRadius: 16,
-                  border: bookingPinError ? "1px solid #fecaca" : `1px solid ${theme.softBorder}`,
-                  background: bookingPinError ? "#fef2f2" : "rgba(255,255,255,0.92)",
-                  color: bookingPinError ? "#991b1b" : "#111827",
-                  WebkitTextFillColor: bookingPinError ? "#991b1b" : "#111827",
+                  border: `1px solid ${theme.softBorder}`,
+                  background: "rgba(255,255,255,0.92)",
+                  color: "#111827",
+                  WebkitTextFillColor: "#111827",
                   padding: "12px 14px",
                   fontSize: 14,
                   fontWeight: 800,
                   textAlign: "center",
-                  boxShadow: bookingPinError
-                    ? "0 8px 20px rgba(220,38,38,0.10)"
-                    : "0 8px 20px rgba(15,23,42,0.06)",
+                  boxShadow: "0 8px 20px rgba(15,23,42,0.06)",
                 }}
               >
                 {userMessage}

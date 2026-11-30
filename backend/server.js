@@ -1,6 +1,5 @@
 require("dotenv").config();
 const jwt = require("jsonwebtoken");
-const BOOKING_PIN = process.env.BOOKING_PIN;
 const rateLimit = require("express-rate-limit");
 const express = require("express");
 const cors = require("cors");
@@ -310,7 +309,7 @@ if (!expectedPassword) {
 });
 
 app.post("/appointments", bookingLimiter, async (req, res) => {
-  const { date, time, client_name, client_phone, booking_pin, barber_id = 1 } = req.body;
+  const { date, time, client_name, client_phone, barber_id = 1 } = req.body;
   const selectedBarberId = Number(barber_id) || 1;
 
   if (selectedBarberId !== 1) {
@@ -321,9 +320,7 @@ app.post("/appointments", bookingLimiter, async (req, res) => {
     return res.status(400).json({ error: "Nedostaju podaci za zakazivanje." });
   }
 
-  if (!booking_pin || booking_pin !== BOOKING_PIN) {
-    return res.status(403).json({ error: "Neispravan PIN kod." });
-  }
+  
 
   if (!isValidPhone(client_phone)) {
     return res.status(400).json({ error: "Telefon mora imati 9 cifara i početi sa 06." });
